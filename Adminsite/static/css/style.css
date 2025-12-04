@@ -1,0 +1,77 @@
+#header {
+    border-top: 6px solid #007bff; /* Bootstrap blue */
+}
+
+/* Sidebar Navigation Styling */
+.admin-nav {
+    background-color: #f8f9fa;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+}
+.admin-nav ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    gap: 15px;
+}
+.admin-nav ul li a {
+    text-decoration: none;
+    color: #007bff;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+}
+.admin-nav ul li a:hover {
+    background-color: #007bff;
+    color: white;
+}
+
+/* Dashboard Cards */
+.dashboard-cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.dashboard-cards .card {
+    background: white;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    padding: 30px 20px;
+    flex: 1 1 200px;
+    text-align: center;
+    transition: box-shadow 0.3s ease;
+}
+.dashboard-cards .card:hover {
+    box-shadow: 0 5px 20px rgba(0,123,255,0.3);
+}
+.dashboard-cards .card h3 {
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #007bff;
+}
+.dashboard-cards .card p {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #333;
+}
+
+/* List headers in admin list views */
+.change-list thead th {
+    background-color: #007bff !important;
+    color: white !important;
+}
+
+/* Buttons */
+.button, .submit-row input {
+    background-color: #007bff !important;
+    border-color: #007bff !important;
+    color: white !important;
+    border-radius: 6px !important;
+    padding: 6px 12px !important;
+}
+.button:hover, .submit-row input:hover {
+    background-color: #0056b3 !important;
+    border-color: #0056b3 !important;
+}

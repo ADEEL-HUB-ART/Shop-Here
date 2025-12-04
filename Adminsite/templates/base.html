@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-100">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Admin Dashboard{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.2/dist/tailwind.min.css" rel="stylesheet" />
+</head>
+<body class="h-full">
+
+  <div class="flex h-full">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white shadow-lg">
+      <div class="p-6 font-bold text-2xl border-b">ECommerce Admin</div>
+      <nav class="mt-6">
+        <a href="{% url 'custom_dashboard' %}" class="block py-3 px-6 hover:bg-gray-100 {% if request.path == '/admin-panel/dash/' %}bg-gray-200 font-semibold{% endif %}">Dashboard</a>
+        <a href="{% url 'products_list' %}" class="block py-3 px-6 hover:bg-gray-100 {% if request.path == '/admin-panel/products/' %}bg-gray-200 font-semibold{% endif %}">Products</a>
+        <a href="{% url 'orders_list' %}" class="block py-3 px-6 hover:bg-gray-100 {% if request.path == '/admin-panel/orders/' %}bg-gray-200 font-semibold{% endif %}">Orders</a>
+        <a href="{% url 'order_items_list' %}" class="block py-3 px-6 hover:bg-gray-100 {% if request.path == '/admin-panel/order-items/' %}bg-gray-200 font-semibold{% endif %}">Order Items</a>
+        <a href="{% url 'customers_list' %}" class="block py-3 px-6 hover:bg-gray-100 {% if request.path == '/admin-panel/customers/' %}bg-gray-200 font-semibold{% endif %}">Customers</a>
+        <a href="{% url 'categories_list' %}" class="block py-3 px-6 hover:bg-gray-100 {% if request.path == '/admin-panel/categories/' %}bg-gray-200 font-semibold{% endif %}">Categories</a>
+        <a href="{% url 'brands_list' %}" class="block py-3 px-6 hover:bg-gray-100 {% if request.path == '/admin-panel/brands/' %}bg-gray-200 font-semibold{% endif %}">Brands</a>
+      </nav>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 p-8 overflow-auto">
+      <header class="mb-8 flex justify-between items-center border-b border-gray-300 pb-4">
+        <h1 class="text-3xl font-bold text-gray-900">{% block header %}Dashboard{% endblock %}</h1>
+        <div>
+          <!-- Could add user profile, logout button here -->
+          <button class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">Logout</button>
+        </div>
+      </header>
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+</body>
+</html>

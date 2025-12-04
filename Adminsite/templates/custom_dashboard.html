@@ -1,0 +1,209 @@
+<<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ECommerceShopping | Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f3f4f6;
+    }
+    .header {
+      background-color: #1f2937;
+      color: white;
+      padding: 20px;
+      font-size: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .container {
+      display: flex;
+      height: calc(100vh - 70px);
+    }
+    .sidebar {
+      width: 250px;
+      background: #111827;
+      color: white;
+      height: 100%;
+      padding: 30px 20px;
+      box-sizing: border-box;
+    }
+    .sidebar h2 {
+      margin-bottom: 30px;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+    }
+    .sidebar a {
+      display: block;
+      color: #d1d5db;
+      text-decoration: none;
+      margin: 12px 0;
+      padding: 12px 15px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+    .sidebar a:hover {
+      background: #374151;
+      color: #fff;
+    }
+    .content {
+      flex: 1;
+      padding: 30px 40px;
+      overflow-y: auto;
+      background-color: #fff;
+      box-shadow: inset 0 0 10px #ddd;
+      border-radius: 8px;
+      margin: 20px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 25px;
+    }
+    .card {
+      background: #e0e7ff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgb(79 70 229 / 0.3);
+      text-align: center;
+      color: #3730a3;
+      font-weight: 700;
+      font-size: 1.3rem;
+      letter-spacing: 0.03em;
+    }
+    .card h3 {
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #4338ca;
+    }
+    .chart-container {
+      margin-top: 45px;
+      background: #fff;
+      padding: 30px 35px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgb(100 116 139 / 0.15);
+    }
+    .chart-container h3 {
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      color: #334155;
+    }
+    canvas {
+      max-width: 100%;
+      height: 350px !important;
+    }
+    .chart-info {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 28px;
+      font-weight: 600;
+      color: #475569;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>ECommerceShopping Admin Panel</div>
+    <div><strong>Dashboard</strong></div>
+  </div>
+
+  <div class="container">
+    <nav class="sidebar">
+      <h2>Admin Panel</h2>
+      <a href="{% url 'admin_detail' %}?type=products">Products</a>
+      <a href="{% url 'admin_detail' %}?type=orders">Orders</a>
+      <a href="{% url 'admin_detail' %}?type=order_items">Order Items</a>
+      <a href="{% url 'admin_detail' %}?type=customers">Customers</a>
+      <a href="{% url 'admin_detail' %}?type=categories">Categories</a>
+      <a href="{% url 'admin_detail' %}?type=brands">Brands</a>
+    </nav>
+
+    <main class="content">
+      <section class="stats">
+        <div class="card">
+          <h3>Total Products</h3>
+          <p>{{ total_products }}</p>
+        </div>
+        <div class="card">
+          <h3>Total Product Sales</h3>
+          <p>{{ total_sales }}</p>
+        </div>
+        <div class="card">
+          <h3>Total Orders</h3>
+          <p>{{ total_orders }}</p>
+        </div>
+      </section>
+
+      <section class="chart-container">
+        <h3>Sales Chart</h3>
+        <canvas id="salesChart"></canvas>
+        <div class="chart-info">
+          <div>Top Sale Product: {{ top_product_name }}</div>
+          <div>Low Sale Product: {{ low_product_name }}</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    const salesChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: {{ sales_labels|safe }},
+        datasets: [{
+          label: 'Sales',
+          data: {{ sales_data|safe }},
+          fill: true,
+          borderColor: '#4f46e5',
+          backgroundColor: 'rgba(79, 70, 229, 0.15)',
+          tension: 0.4,
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#4338ca'
+        }]
+      },
+      options: {
+        responsive: true,
+        interaction: {
+          mode: 'nearest',
+          axis: 'x',
+          intersect: false
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: {
+              color: '#e0e0e0'
+            }
+          },
+          x: {
+            grid: {
+              display: false
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            enabled: true,
+            backgroundColor: '#4338ca',
+            titleColor: '#fff',
+            bodyColor: '#fff',
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
