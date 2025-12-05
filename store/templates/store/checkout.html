@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - E-Commerce Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Checkout</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="checkout-form">
+                            {% csrf_token %}
+                            
+                            <!-- Shipping Address -->
+                            <div class="mb-4">
+                                <h5>Shipping Address</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="full_name" class="form-label">Full Name *</label>
+                                        <input type="text" class="form-control" id="full_name" name="full_name" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="phone_number" class="form-label">Phone Number</label>
+                                        <input type="tel" class="form-control" id="phone_number" name="phone_number">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="address_line_1" class="form-label">Address Line 1 *</label>
+                                    <input type="text" class="form-control" id="address_line_1" name="address_line_1" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="address_line_2" class="form-label">Address Line 2</label>
+                                    <input type="text" class="form-control" id="address_line_2" name="address_line_2">
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="city" class="form-label">City *</label>
+                                        <input type="text" class="form-control" id="city" name="city" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="state" class="form-label">State *</label>
+                                        <input type="text" class="form-control" id="state" name="state" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label for="postal_code" class="form-label">Postal Code *</label>
+                                        <input type="text" class="form-control" id="postal_code" name="postal_code" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Payment Method -->
+                            <div class="mb-4">
+                                <h5>Payment Method</h5>
+                                {% for method in payment_methods %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="payment_method" 
+                                           id="payment_{{ method.id }}" value="{{ method.id }}" 
+                                           {% if forloop.first %}checked{% endif %}>
+                                    <label class="form-check-label" for="payment_{{ method.id }}">
+                                        <strong>{{ method.get_name_display }}</strong>
+                                        {% if method.description %}
+                                        <br><small class="text-muted">{{ method.description }}</small>
+                                        {% endif %}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Stripe Card Element -->
+                            <div id="stripe-section" class="mb-4" style="display: none;">
+                                <h5>Card Details</h5>
+                                <div id="card-element" class="form-control" style="height: 40px; padding: 10px;">
+                                    <!-- Stripe Elements will create form elements here -->
+                                </div>
+                                <div id="card-errors" role="alert" class="text-danger mt-2"></div>
+                            </div>
+
+                            <!-- Cash on Delivery Info -->
+                            <div id="cod-section" class="mb-4" style="display: none;">
+                                <div class="alert alert-info">
+                                    <h6>Cash on Delivery</h6>
+                                    <p class="mb-0">You will pay in cash when your order is delivered to your address. 
+                                    Please have the exact amount ready.</p>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="submit-button" class="btn btn-primary btn-lg w-100">
+                                <span id="button-text">Place Order</span>
+                                <div id="spinner" class="spinner-border spinner-border-sm ms-2" style="display: none;"></div>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for item in cart_items %}
+                        <div class="d-flex justify-content-between mb-2">
+                            <div>
+                                <strong>{{ item.product.name }}</strong>
+                                <br><small class="text-muted">Qty: {{ item.quantity }}</small>
+                            </div>
+                            <div class="text-end">
+                                ${{ item.subtotal|floatformat:2 }}
+                            </div>
+                        </div>
+                        <hr>
+                        {% endfor %}
+                        
+                        <div class="d-flex justify-content-between">
+                            <strong>Total:</strong>
+                            <strong>${{ total|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize Stripe
+        const stripe = Stripe('{{ stripe_public_key }}');
+        const elements = stripe.elements();
+        
+        // Create card element
+        const cardElement = elements.create('card');
+        cardElement.mount('#card-element');
+        
+        // Handle real-time validation errors from the card Element
+        cardElement.on('change', ({error}) => {
+            const displayError = document.getElementById('card-errors');
+            if (error) {
+                displayError.textContent = error.message;
+            } else {
+                displayError.textContent = '';
+            }
+        });
+
+        // Show/hide payment sections based on selected method
+        document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+                const methodLabel = selectedMethod.nextElementSibling.textContent.trim();
+                
+                if (methodLabel.includes('Stripe')) {
+                    document.getElementById('stripe-section').style.display = 'block';
+                    document.getElementById('cod-section').style.display = 'none';
+                } else if (methodLabel.includes('Cash on Delivery')) {
+                    document.getElementById('stripe-section').style.display = 'none';
+                    document.getElementById('cod-section').style.display = 'block';
+                }
+            });
+        });
+
+        // Trigger change event on page load
+        document.querySelector('input[name="payment_method"]:checked').dispatchEvent(new Event('change'));
+
+        // Handle form submission
+        document.getElementById('checkout-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            
+            const submitButton = document.getElementById('submit-button');
+            const buttonText = document.getElementById('button-text');
+            const spinner = document.getElementById('spinner');
+            
+            // Disable submit button and show spinner
+            submitButton.disabled = true;
+            buttonText.textContent = 'Processing...';
+            spinner.style.display = 'inline-block';
+            
+            try {
+                // Get form data
+                const formData = new FormData(event.target);
+                const selectedMethod = document.querySelector('input[name="payment_method"]:checked');
+                const methodLabel = selectedMethod.nextElementSibling.textContent.trim();
+                
+                // Prepare shipping address data
+                const shippingData = {
+                    full_name: formData.get('full_name'),
+                    address_line_1: formData.get('address_line_1'),
+                    address_line_2: formData.get('address_line_2'),
+                    city: formData.get('city'),
+                    state: formData.get('state'),
+                    postal_code: formData.get('postal_code'),
+                    phone_number: formData.get('phone_number')
+                };
+                
+                // Process payment
+                const response = await fetch('/process-payment/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: JSON.stringify({
+                        payment_method: selectedMethod.value,
+                        shipping_address: shippingData
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    if (result.demo_mode) {
+                        // Demo mode - show message and redirect
+                        alert(result.message || 'Demo payment successful!');
+                        window.location.href = `/order-success/${result.order_id}/`;
+                    } else if (methodLabel.includes('Stripe') && result.client_secret) {
+                        // Handle real Stripe payment
+                        const {error} = await stripe.confirmCardPayment(result.client_secret, {
+                            payment_method: {
+                                card: cardElement,
+                                billing_details: {
+                                    name: shippingData.full_name,
+                                }
+                            }
+                        });
+                        
+                        if (error) {
+                            throw new Error(error.message);
+                        } else {
+                            // Payment succeeded
+                            window.location.href = `/order-success/${result.order_id}/`;
+                        }
+                    } else {
+                        // COD or other payment methods
+                        alert(result.message || 'Order placed successfully!');
+                        window.location.href = `/order-success/${result.order_id}/`;
+                    }
+                } else {
+                    throw new Error(result.error || 'Payment failed');
+                }
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                // Re-enable submit button
+                submitButton.disabled = false;
+                buttonText.textContent = 'Place Order';
+                spinner.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

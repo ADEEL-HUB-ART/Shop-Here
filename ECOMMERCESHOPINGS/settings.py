@@ -122,6 +122,11 @@ STATIC_URL = '/static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# Stripe Configuration
+STRIPE_PUBLIC_KEY = 'pk_test_51234567890abcdef'  # Replace with your actual Stripe publishable key
+STRIPE_SECRET_KEY = 'sk_test_51234567890abcdef'  # Replace with your actual Stripe secret key  
+STRIPE_WEBHOOK_SECRET = 'whsec_1234567890abcdef'  # Replace with your webhook endpoint secret
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 

@@ -84,7 +84,7 @@
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand" href="{% url 'home' %}">
+            <a class="navbar-brand" href="{% url 'store:home' %}">
                 <i class="fas fa-shopping-bag me-2"></i>ShopPro
             </a>
             
@@ -94,7 +94,7 @@
             
             <div class="collapse navbar-collapse" id="navbarNav">
                 <div class="mx-auto" style="max-width: 500px;">
-                    <form class="d-flex" method="GET" action="{% url 'products' %}">
+                    <form class="d-flex" method="GET" action="{% url 'store:product_list' %}">
                         <div class="input-group">
                             <input class="form-control" type="search" name="search" placeholder="Search for products...">
                             <button class="btn btn-primary" type="submit">
@@ -106,10 +106,10 @@
                 
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link fw-semibold" href="{% url 'home' %}">Home</a>
+                        <a class="nav-link fw-semibold" href="{% url 'store:home' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link fw-semibold" href="{% url 'products' %}">Products</a>
+                        <a class="nav-link fw-semibold" href="{% url 'store:product_list' %}">Products</a>
                     </li>
                     
                     {% if user.is_authenticated %}
@@ -119,20 +119,20 @@
                                 <i class="fas fa-user me-1"></i>{{ user.first_name|default:user.username }}
                             </a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                                <li><a class="dropdown-item" href="{% url 'store:logout' %}">Logout</a></li>
                             </ul>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="{% url 'login' %}">Sign In</a>
+                            <a class="nav-link fw-semibold" href="{% url 'store:login' %}">Sign In</a>
                         </li>
                         <li class="nav-item">
-                            <a class="btn btn-primary ms-2" href="{% url 'register' %}">Sign Up</a>
+                            <a class="btn btn-primary ms-2" href="{% url 'store:register' %}">Sign Up</a>
                         </li>
                     {% endif %}
                     
                     <li class="nav-item">
-                        <a class="nav-link position-relative" href="{% url 'cart' %}">
+                        <a class="nav-link position-relative" href="{% url 'store:cart' %}">
                             <i class="fas fa-shopping-cart fs-5"></i>
                             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-count">0</span>
                         </a>
@@ -146,8 +146,8 @@
         <!-- Breadcrumb -->
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'products' %}" class="text-decoration-none">Products</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'store:home' %}" class="text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'store:product_list' %}" class="text-decoration-none">Products</a></li>
                 {% if product.category %}
                     <li class="breadcrumb-item">{{ product.category.name }}</li>
                 {% endif %}
@@ -284,7 +284,7 @@
                 <div class="col-lg-3 col-md-6 mb-4">
                     <div class="card product-card h-100">
                         <div class="position-relative">
-                            <a href="{% url 'product_detail' related.id %}">
+                            <a href="{% url 'store:product_detail' related.id %}">
                                 {% if related.images.first %}
                                     <img src="{{ related.images.first.image.url }}" 
                                          alt="{{ related.name }}" class="card-img-top" style="height: 200px; object-fit: cover;">
@@ -296,7 +296,7 @@
                         </div>
                         <div class="card-body">
                             <h6 class="card-title">
-                                <a href="{% url 'product_detail' related.id %}" class="text-decoration-none text-dark">
+                                <a href="{% url 'store:product_detail' related.id %}" class="text-decoration-none text-dark">
                                     {{ related.name|truncatechars:50 }}
                                 </a>
                             </h6>
@@ -359,16 +359,13 @@
             const quantity = document.getElementById('quantity') ? 
                 parseInt(document.getElementById('quantity').value) : 1;
             
-            fetch('{% url "add_to_cart" %}', {
+            const formData = new FormData();
+            formData.append('quantity', quantity);
+            formData.append('csrfmiddlewaretoken', csrftoken);
+            
+            fetch(`/cart/add/${productId}/`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrftoken
-                },
-                body: JSON.stringify({
-                    product_id: productId,
-                    quantity: quantity
-                })
+                body: formData
             })
             .then(response => response.json())
             .then(data => {
@@ -398,11 +395,11 @@
         }
 
         // Load cart count on page load
-        fetch('{% url "cart_count" %}')
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('cart-count').textContent = data.cart_count;
-            });
+        // fetch("{% url "store:cart_count" %}")
+        //     .then(response => response.json())
+        //     .then(data => {
+        //         document.getElementById('cart-count').textContent = data.cart_count;
+        //     });
     </script>
 </body>
 </html>

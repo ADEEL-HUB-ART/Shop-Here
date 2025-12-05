@@ -322,4 +322,4 @@ def logout_view(request):
     """User logout"""
     logout(request)
     messages.success(request, 'Logged out successfully')
-    return redirect('home')
+    return redirect('store:home')

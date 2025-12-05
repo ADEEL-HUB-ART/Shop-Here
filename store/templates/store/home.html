@@ -69,6 +69,7 @@
             transition: all 0.3s ease;
             border: 2px solid #e9ecef;
             background: white;
+            cursor: pointer;
         }
         
         .category-card:hover {
@@ -102,7 +103,7 @@
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="{% url 'home' %}">
+            <a class="navbar-brand" href="{% url 'store:home' %}">
                 <i class="fas fa-shopping-bag me-2"></i>ShopPro
             </a>
             
@@ -113,7 +114,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <!-- Search Bar -->
                 <div class="mx-auto" style="max-width: 500px;">
-                    <form class="d-flex" method="GET" action="{% url 'products' %}">
+                    <form class="d-flex" method="GET" action="{% url 'store:product_list' %}">
                         <div class="input-group">
                             <input class="form-control" type="search" name="search" placeholder="Search for products, brands and more...">
                             <button class="btn btn-primary" type="submit">
@@ -126,10 +127,10 @@
                 <!-- Navigation Links -->
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link fw-semibold" href="{% url 'home' %}">Home</a>
+                        <a class="nav-link fw-semibold" href="{% url 'store:home' %}">Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link fw-semibold" href="{% url 'products' %}">Products</a>
+                        <a class="nav-link fw-semibold" href="{% url 'store:product_list' %}">Products</a>
                     </li>
                     
                     {% if user.is_authenticated %}
@@ -142,22 +143,22 @@
                                 <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>My Account</a></li>
                                 <li><a class="dropdown-item" href="#"><i class="fas fa-heart me-2"></i>Wishlist</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                                <li><a class="dropdown-item" href="{% url 'store:logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
                             </ul>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link fw-semibold" href="{% url 'login' %}">Sign In</a>
+                            <a class="nav-link fw-semibold" href="{% url 'store:login' %}">Sign In</a>
                         </li>
                         <li class="nav-item">
-                            <a class="btn btn-primary ms-2" href="{% url 'register' %}">Sign Up</a>
+                            <a class="btn btn-primary ms-2" href="{% url 'store:register' %}">Sign Up</a>
                         </li>
                     {% endif %}
                     
                     <li class="nav-item">
-                        <a class="nav-link position-relative" href="#">
+                        <a class="nav-link position-relative" href="{% url 'store:cart' %}">
                             <i class="fas fa-shopping-cart fs-5"></i>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-count">0</span>
                         </a>
                     </li>
                 </ul>
@@ -185,7 +186,7 @@
                     <h1 class="display-4 fw-bold mb-4">Shop Smart, Live Better</h1>
                     <p class="lead mb-4">Discover millions of products at unbeatable prices. From electronics to fashion, we have everything you need.</p>
                     <div class="d-flex gap-3 flex-wrap">
-                        <a href="{% url 'products' %}" class="btn btn-light btn-lg">
+                        <a href="{% url 'store:product_list' %}" class="btn btn-light btn-lg">
                             <i class="fas fa-shopping-bag me-2"></i>Start Shopping
                         </a>
                         <a href="#categories" class="btn btn-outline-light btn-lg">Browse Categories</a>
@@ -240,173 +241,99 @@
         <div class="container">
             <h2 class="text-center mb-5 fw-bold">Shop by Category</h2>
             <div class="row">
+                {% for category in categories %}
                 <div class="col-lg-2 col-md-4 col-6 mb-4">
-                    <div class="category-card">
-                        <i class="fas fa-laptop fa-3x text-primary mb-3"></i>
-                        <h6 class="mb-0">Electronics</h6>
-                    </div>
+                    <a href="{% url 'store:product_list' %}?category={{ category.id }}" class="text-decoration-none">
+                        <div class="category-card">
+                            {% if category.name == 'Electronics' %}
+                                <i class="fas fa-laptop fa-3x text-primary mb-3"></i>
+                            {% elif category.name == 'Fashion' %}
+                                <i class="fas fa-tshirt fa-3x text-primary mb-3"></i>
+                            {% elif category.name == 'Home' or 'Garden' in category.name %}
+                                <i class="fas fa-home fa-3x text-primary mb-3"></i>
+                            {% elif category.name == 'Sports' %}
+                                <i class="fas fa-dumbbell fa-3x text-primary mb-3"></i>
+                            {% elif category.name == 'Books' %}
+                                <i class="fas fa-book fa-3x text-primary mb-3"></i>
+                            {% elif category.name == 'Beauty' %}
+                                <i class="fas fa-spa fa-3x text-primary mb-3"></i>
+                            {% else %}
+                                <i class="fas fa-tag fa-3x text-primary mb-3"></i>
+                            {% endif %}
+                            <h6 class="mb-0">{{ category.name }}</h6>
+                        </div>
+                    </a>
+                </div>
+                {% empty %}
+                <!-- Default categories if none in database -->
+                <div class="col-lg-2 col-md-4 col-6 mb-4">
+                    <a href="{% url 'store:product_list' %}" class="text-decoration-none">
+                        <div class="category-card">
+                            <i class="fas fa-laptop fa-3x text-primary mb-3"></i>
+                            <h6 class="mb-0">Electronics</h6>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-lg-2 col-md-4 col-6 mb-4">
-                    <div class="category-card">
-                        <i class="fas fa-tshirt fa-3x text-primary mb-3"></i>
-                        <h6 class="mb-0">Fashion</h6>
-                    </div>
+                    <a href="{% url 'store:product_list' %}" class="text-decoration-none">
+                        <div class="category-card">
+                            <i class="fas fa-tshirt fa-3x text-primary mb-3"></i>
+                            <h6 class="mb-0">Fashion</h6>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-lg-2 col-md-4 col-6 mb-4">
-                    <div class="category-card">
-                        <i class="fas fa-home fa-3x text-primary mb-3"></i>
-                        <h6 class="mb-0">Home & Garden</h6>
-                    </div>
+                    <a href="{% url 'store:product_list' %}" class="text-decoration-none">
+                        <div class="category-card">
+                            <i class="fas fa-home fa-3x text-primary mb-3"></i>
+                            <h6 class="mb-0">Home & Garden</h6>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-lg-2 col-md-4 col-6 mb-4">
-                    <div class="category-card">
-                        <i class="fas fa-dumbbell fa-3x text-primary mb-3"></i>
-                        <h6 class="mb-0">Sports</h6>
-                    </div>
+                    <a href="{% url 'store:product_list' %}" class="text-decoration-none">
+                        <div class="category-card">
+                            <i class="fas fa-dumbbell fa-3x text-primary mb-3"></i>
+                            <h6 class="mb-0">Sports</h6>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-lg-2 col-md-4 col-6 mb-4">
-                    <div class="category-card">
-                        <i class="fas fa-book fa-3x text-primary mb-3"></i>
-                        <h6 class="mb-0">Books</h6>
-                    </div>
+                    <a href="{% url 'store:product_list' %}" class="text-decoration-none">
+                        <div class="category-card">
+                            <i class="fas fa-book fa-3x text-primary mb-3"></i>
+                            <h6 class="mb-0">Books</h6>
+                        </div>
+                    </a>
                 </div>
                 <div class="col-lg-2 col-md-4 col-6 mb-4">
-                    <div class="category-card">
-                        <i class="fas fa-spa fa-3x text-primary mb-3"></i>
-                        <h6 class="mb-0">Beauty</h6>
-                    </div>
+                    <a href="{% url 'store:product_list' %}" class="text-decoration-none">
+                        <div class="category-card">
+                            <i class="fas fa-spa fa-3x text-primary mb-3"></i>
+                            <h6 class="mb-0">Beauty</h6>
+                        </div>
+                    </a>
                 </div>
+                {% endfor %}
             </div>
         </div>
     </section>
 
-    <!-- Featured Products with Real Images -->
+    <!-- Featured Products (Only from Database) -->
+    {% if products %}
     <section class="py-5 bg-light">
         <div class="container">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="mb-0 fw-bold">Featured Products</h2>
-                <a href="{% url 'products' %}" class="btn btn-outline-primary">View All Products</a>
+                <a href="{% url 'store:product_list' %}" class="btn btn-outline-primary">View All Products</a>
             </div>
             
             <div class="row">
-                <!-- Sample Product 1 - iPhone -->
-                <div class="col-lg-3 col-md-6 mb-4">
-                    <div class="card product-card h-100">
-                        <div class="position-relative">
-                            <a href="#" onclick="viewSampleProduct('iPhone 15 Pro Max', 999, 1199)">
-                                <img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
-                                     alt="iPhone 15 Pro" class="card-img-top product-image">
-                            </a>
-                            <span class="discount-badge">-15%</span>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <h6 class="card-title">
-                                <a href="#" onclick="viewSampleProduct('iPhone 15 Pro Max', 999, 1199)" class="text-decoration-none text-dark">
-                                    iPhone 15 Pro Max
-                                </a>
-                            </h6>
-                            <p class="card-text text-muted small flex-grow-1">Latest iPhone with advanced camera system and A17 Pro chip</p>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <span class="price">$999</span>
-                                    <small class="text-muted text-decoration-line-through ms-1">$1199</small>
-                                </div>
-                                <button class="btn btn-primary btn-sm" onclick="addSampleToCart('iPhone 15 Pro Max', 999)">
-                                    <i class="fas fa-cart-plus"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sample Product 2 - Laptop -->
-                <div class="col-lg-3 col-md-6 mb-4">
-                    <div class="card product-card h-100">
-                        <div class="position-relative">
-                            <a href="#" onclick="viewSampleProduct('MacBook Pro 16', 2499, null)">
-                                <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
-                                     alt="MacBook Pro" class="card-img-top product-image">
-                            </a>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <h6 class="card-title">
-                                <a href="#" onclick="viewSampleProduct('MacBook Pro 16', 2499, null)" class="text-decoration-none text-dark">
-                                    MacBook Pro 16"
-                                </a>
-                            </h6>
-                            <p class="card-text text-muted small flex-grow-1">Powerful laptop for professionals with M3 chip</p>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="price">$2499</span>
-                                <button class="btn btn-primary btn-sm" onclick="addSampleToCart('MacBook Pro 16', 2499)">
-                                    <i class="fas fa-cart-plus"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sample Product 3 - Headphones -->
-                <div class="col-lg-3 col-md-6 mb-4">
-                    <div class="card product-card h-100">
-                        <div class="position-relative">
-                            <a href="#" onclick="viewSampleProduct('Sony WH-1000XM5', 299, 399)">
-                                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
-                                     alt="Wireless Headphones" class="card-img-top product-image">
-                            </a>
-                            <span class="discount-badge">-25%</span>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <h6 class="card-title">
-                                <a href="#" onclick="viewSampleProduct('Sony WH-1000XM5', 299, 399)" class="text-decoration-none text-dark">
-                                    Sony WH-1000XM5
-                                </a>
-                            </h6>
-                            <p class="card-text text-muted small flex-grow-1">Premium noise-canceling wireless headphones</p>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <span class="price">$299</span>
-                                    <small class="text-muted text-decoration-line-through ms-1">$399</small>
-                                </div>
-                                <button class="btn btn-primary btn-sm" onclick="addSampleToCart('Sony WH-1000XM5', 299)">
-                                    <i class="fas fa-cart-plus"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sample Product 4 - Watch -->
-                <div class="col-lg-3 col-md-6 mb-4">
-                    <div class="card product-card h-100">
-                        <div class="position-relative">
-                            <a href="#" onclick="viewSampleProduct('Apple Watch Series 9', 399, null)">
-                                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" 
-                                     alt="Smart Watch" class="card-img-top product-image">
-                            </a>
-                        </div>
-                        <div class="card-body d-flex flex-column">
-                            <h6 class="card-title">
-                                <a href="#" onclick="viewSampleProduct('Apple Watch Series 9', 399, null)" class="text-decoration-none text-dark">
-                                    Apple Watch Series 9
-                                </a>
-                            </h6>
-                            <p class="card-text text-muted small flex-grow-1">Advanced health monitoring and fitness tracking</p>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="price">$399</span>
-                                <button class="btn btn-primary btn-sm" onclick="addSampleToCart('Apple Watch Series 9', 399)">
-                                    <i class="fas fa-cart-plus"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- More products from database if available -->
                 {% for product in products %}
                 <div class="col-lg-3 col-md-6 mb-4">
                     <div class="card product-card h-100">
                         <div class="position-relative">
-                            <a href="{% url 'product_detail' product.id %}">
+                            <a href="{% url 'store:product_detail' product.id %}">
                                 {% if product.images.first %}
                                     <img src="{{ product.images.first.image.url }}" 
                                          alt="{{ product.name }}" class="card-img-top product-image">
@@ -417,13 +344,16 @@
                             </a>
                             
                             {% if product.discounted_price %}
-                                <span class="discount-badge">Sale</span>
+                                <span class="discount-badge">
+                                    {% widthratio product.price|floatformat:0|add:0 product.discounted_price|floatformat:0|add:0 100 as discount %}
+                                    -{{ discount|floatformat:0 }}%
+                                </span>
                             {% endif %}
                         </div>
                         
                         <div class="card-body d-flex flex-column">
                             <h6 class="card-title">
-                                <a href="{% url 'product_detail' product.id %}" class="text-decoration-none text-dark">
+                                <a href="{% url 'store:product_detail' product.id %}" class="text-decoration-none text-dark">
                                     {{ product.name|truncatechars:50 }}
                                 </a>
                             </h6>
@@ -439,14 +369,49 @@
                                     {% endif %}
                                 </div>
                                 
-                                <button class="btn btn-primary btn-sm" onclick="addToCart({{ product.id }})">
-                                    <i class="fas fa-cart-plus"></i>
-                                </button>
+                                {% if product.stock > 0 %}
+                                    <button class="btn btn-primary btn-sm" onclick="addToCart({{ product.id }})">
+                                        <i class="fas fa-cart-plus"></i>
+                                    </button>
+                                {% else %}
+                                    <span class="badge bg-secondary">Out of Stock</span>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% else %}
+    <!-- No Products Message -->
+    <section class="py-5 bg-light">
+        <div class="container text-center">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                    <h3>No Products Available</h3>
+                    <p class="text-muted mb-4">Products will appear here once they are added to the store.</p>
+                    <a href="{% url 'store:product_list' %}" class="btn btn-primary">Browse All Products</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Newsletter Section -->
+    <section class="py-5 bg-primary text-white">
+        <div class="container text-center">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <h3 class="mb-3">Stay Updated</h3>
+                    <p class="mb-4">Subscribe for updates and exclusive offers.</p>
+                    <form id="newsletter-form" class="d-flex gap-2">
+                        <input type="email" class="form-control" placeholder="Enter your email" required>
+                        <button type="submit" class="btn btn-light">Subscribe</button>
+                    </form>
+                </div>
             </div>
         </div>
     </section>
@@ -468,8 +433,8 @@
                 <div class="col-lg-2 mb-4">
                     <h6>Quick Links</h6>
                     <ul class="list-unstyled">
-                        <li><a href="{% url 'home' %}" class="text-muted text-decoration-none">Home</a></li>
-                        <li><a href="{% url 'products' %}" class="text-muted text-decoration-none">Products</a></li>
+                        <li><a href="{% url 'store:home' %}" class="text-muted text-decoration-none">Home</a></li>
+                        <li><a href="{% url 'store:product_list' %}" class="text-muted text-decoration-none">Products</a></li>
                     </ul>
                 </div>
                 
@@ -477,21 +442,21 @@
                     <h6>Account</h6>
                     <ul class="list-unstyled">
                         {% if user.is_authenticated %}
-                            <li><a href="{% url 'logout' %}" class="text-muted text-decoration-none">Logout</a></li>
+                            <li><a href="{% url 'store:logout' %}" class="text-muted text-decoration-none">Logout</a></li>
                         {% else %}
-                            <li><a href="{% url 'login' %}" class="text-muted text-decoration-none">Sign In</a></li>
-                            <li><a href="{% url 'register' %}" class="text-muted text-decoration-none">Sign Up</a></li>
+                            <li><a href="{% url 'store:login' %}" class="text-muted text-decoration-none">Sign In</a></li>
+                            <li><a href="{% url 'store:register' %}" class="text-muted text-decoration-none">Sign Up</a></li>
                         {% endif %}
                     </ul>
                 </div>
                 
                 <div class="col-lg-4 mb-4">
-                    <h6>Newsletter</h6>
-                    <p class="text-muted small">Subscribe for updates and exclusive offers.</p>
-                    <div class="input-group">
-                        <input type="email" class="form-control" placeholder="Your email">
-                        <button class="btn btn-primary" type="button">Subscribe</button>
-                    </div>
+                    <h6>Contact Info</h6>
+                    <p class="text-muted small">
+                        <i class="fas fa-envelope me-2"></i>support@shoppro.com<br>
+                        <i class="fas fa-phone me-2"></i>+1 (555) 123-4567<br>
+                        <i class="fas fa-map-marker-alt me-2"></i>123 Shopping St, City, State
+                    </p>
                 </div>
             </div>
             
@@ -523,16 +488,13 @@
 
         // Add to cart for database products
         function addToCart(productId) {
-            fetch('{% url "add_to_cart" %}', {
+            const formData = new FormData();
+            formData.append('quantity', '1');
+            formData.append('csrfmiddlewaretoken', csrftoken);
+            
+            fetch(`/cart/add/${productId}/`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrftoken
-                },
-                body: JSON.stringify({
-                    product_id: productId,
-                    quantity: 1
-                })
+                body: formData
             })
             .then(response => response.json())
             .then(data => {
@@ -542,21 +504,19 @@
                 } else {
                     showAlert('danger', data.message);
                 }
+            })
+            .catch(error => {
+                showAlert('danger', 'Error adding to cart');
             });
         }
 
-        // Add sample products to cart (for demo)
-        function addSampleToCart(productName, price) {
-            showAlert('success', `${productName} added to cart for $${price}`);
-            // Update cart count (demo)
-            let currentCount = parseInt(document.querySelector('#cart-count').textContent) || 0;
-            document.querySelector('#cart-count').textContent = currentCount + 1;
-        }
-
-        // View sample product details (for demo)
-        function viewSampleProduct(name, price, originalPrice) {
-            showAlert('info', `Viewing ${name} - $${price}${originalPrice ? ` (was $${originalPrice})` : ''}`);
-        }
+        // Newsletter subscription
+        document.getElementById('newsletter-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = this.querySelector('input[type="email"]').value;
+            showAlert('success', 'Thank you for subscribing to our newsletter!');
+            this.reset();
+        });
 
         // Show alert
         function showAlert(type, message) {
@@ -575,14 +535,14 @@
         }
 
         // Load cart count on page load
-        fetch('{% url "cart_count" %}')
-            .then(response => response.json())
-            .then(data => {
-                document.querySelector('#cart-count').textContent = data.cart_count;
-            })
-            .catch(() => {
-                // If fetch fails, keep default count
-            });
+        // fetch("{% url "store:cart_count" %}")
+        //     .then(response => response.json())
+        //     .then(data => {
+        //         document.querySelector('#cart-count').textContent = data.cart_count;
+        //     })
+        //     .catch(() => {
+        //         // If fetch fails, keep default count
+        //     });
     </script>
 </body>
 </html>

@@ -13,7 +13,7 @@
             <div class="col-md-8 col-lg-6">
                 <!-- Logo -->
                 <div class="text-center mb-4">
-                    <a href="{% url 'home' %}" class="text-decoration-none">
+                    <a href="{% url 'store:home' %}" class="text-decoration-none">
                         <h2 class="text-primary">
                             <i class="fas fa-shopping-bag me-2"></i>ShopPro
                         </h2>
@@ -72,13 +72,13 @@
                     
                     <div class="card-footer text-center bg-light">
                         <p class="mb-0">Already have an account? 
-                            <a href="{% url 'login' %}" class="text-decoration-none">Sign in here</a>
+                            <a href="{% url 'store:login' %}" class="text-decoration-none">Sign in here</a>
                         </p>
                     </div>
                 </div>
 
                 <div class="text-center mt-3">
-                    <a href="{% url 'home' %}" class="text-decoration-none">
+                    <a href="{% url 'store:home' %}" class="text-decoration-none">
                         <i class="fas fa-arrow-left me-1"></i>Back to Store
                     </a>
                 </div>
